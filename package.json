@@ -1,0 +1,39 @@
+{
+  "name": "us-healthcare-fda-trials-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for FDA recalls and 510(k) device decisions, ClinicalTrials.gov study records, and US NPPES healthcare organizations via Apify.",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "us-healthcare-fda-trials-mcp": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test_smoke.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "apify",
+    "healthcare",
+    "openfda",
+    "clinical-trials",
+    "npi",
+    "claude",
+    "cursor"
+  ],
+  "author": "kdata-works",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Minjuuuun/us-healthcare-fda-trials-mcp-server.git"
+  },
+  "homepage": "https://apify.com/kdata-works",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
