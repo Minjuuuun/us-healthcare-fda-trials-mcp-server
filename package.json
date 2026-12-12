@@ -1,7 +1,7 @@
 {
   "name": "us-healthcare-fda-trials-mcp-server",
-  "version": "1.0.0",
-  "description": "MCP server for FDA recalls and 510(k) device decisions, ClinicalTrials.gov study records, and US NPPES healthcare organizations via Apify.",
+  "version": "1.0.1",
+  "description": "Healthcare MCP status only. Data searches are paused.",
   "type": "module",
   "main": "index.js",
   "bin": {
@@ -17,9 +17,6 @@
     "mcp-server",
     "apify",
     "healthcare",
-    "openfda",
-    "clinical-trials",
-    "npi",
     "claude",
     "cursor"
   ],

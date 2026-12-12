@@ -3,67 +3,15 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+import { readFileSync } from "node:fs";
+
 const serverName = "us-healthcare-fda-trials-mcp-server";
 const catalogName = "list_healthcare_tools";
-const cases = [
-  {
-    "name": "search_us_fda_recalls_510k",
-    "actor": "kdata-works~us-fda-recalls-510k-devices-scraper",
-    "keys": [
-      "dataset",
-      "keyword",
-      "lastDays",
-      "dateFrom",
-      "dateTo",
-      "maxItems"
-    ],
-    "args": {
-      "dataset": "510k",
-      "keyword": "hearing aid",
-      "maxItems": 5
-    }
-  },
-  {
-    "name": "search_clinical_trials",
-    "actor": "kdata-works~us-clinical-trials-gov-scraper",
-    "keys": [
-      "condition",
-      "sponsor",
-      "country",
-      "phase",
-      "recruitmentStatus",
-      "industryOnly",
-      "maxItems"
-    ],
-    "args": {
-      "condition": "osteoarthritis",
-      "industryOnly": false,
-      "maxItems": 5
-    }
-  },
-  {
-    "name": "search_us_npi_healthcare",
-    "actor": "kdata-works~npi-healthcare-organizations-scraper",
-    "keys": [
-      "taxonomyDescriptions",
-      "states",
-      "cities",
-      "postalPrefixes",
-      "organizationNameContains",
-      "enumeratedAfter",
-      "updatedAfter",
-      "maxItems"
-    ],
-    "args": {
-      "taxonomyDescriptions": [
-        "Dentist"
-      ],
-      "states": [
-        "DE"
-      ],
-      "maxItems": 5
-    }
-  }
+const cases = [];
+const pausedNames = [
+  "search_us_fda_recalls_510k",
+  "search_clinical_trials",
+  "search_us_npi_healthcare"
 ];
 const indexPath = fileURLToPath(new URL("./index.js", import.meta.url));
 
@@ -89,7 +37,7 @@ let toolCount;
 try {
   await offline.client.connect(offline.transport, { timeout: 5000 });
   assert.equal(offline.client.getServerVersion()?.name, serverName);
-  assert.equal(offline.client.getServerVersion()?.version, "1.0.0");
+  assert.equal(offline.client.getServerVersion()?.version, "1.0.1");
 
   const { tools } = await offline.client.listTools();
   toolCount = tools.length;
@@ -114,9 +62,26 @@ try {
     })),
   );
 
-  const missingToken = await offline.client.callTool({ name: cases[0].name });
-  assert.equal(missingToken.isError, true);
-  assert.match(missingToken.content[0].text, /Missing APIFY_TOKEN/);
+  assert.equal(catalog.status, cases.length ? "partial" : "paused");
+  assert.match(catalog.notice, /paused/);
+  if (!cases.length) assert.equal(catalog.requiresEnv, null);
+  const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
+  for (const { name, actor } of cases) {
+    assert.ok(readme.includes(name));
+    assert.ok(readme.includes(actor.replace("~", "/")));
+    const missingToken = await offline.client.callTool({ name });
+    assert.equal(missingToken.isError, true);
+    assert.match(missingToken.content[0].text, /Missing APIFY_TOKEN/);
+  }
+  for (const name of pausedNames) {
+    assert.ok(!readme.includes(name));
+    const cached = await offline.client.callTool({ name });
+    assert.equal(cached.isError, true);
+    assert.match(cached.content[0].text, /paused/);
+  }
+  const unknown = await offline.client.callTool({ name: "unregistered_search" });
+  assert.equal(unknown.isError, true);
+  assert.match(unknown.content[0].text, /Unknown tool/);
 } finally {
   await offline.client.close();
 }
@@ -133,6 +98,11 @@ const mocked = connect({ APIFY_TOKEN: "smoke-test-placeholder" }, [
 ]);
 try {
   await mocked.client.connect(mocked.transport, { timeout: 5000 });
+  for (const name of pausedNames) {
+    const cached = await mocked.client.callTool({ name });
+    assert.equal(cached.isError, true);
+    assert.match(cached.content[0].text, /paused/);
+  }
   for (const { name, actor, args } of cases) {
     const result = parseResult(await mocked.client.callTool({ name, arguments: args }));
     assert.deepEqual(result, {
@@ -149,4 +119,4 @@ try {
   await mocked.client.close();
 }
 
-console.log(`SMOKE PASS: ${serverName} v1.0.0 | tools=${toolCount}`);
+console.log(`SMOKE PASS: ${serverName} | tools=${toolCount} active=${cases.length} paused=${pausedNames.length}`);
