@@ -30,3 +30,11 @@ Run `npm test` to check the status response, tool discovery and rejection of cac
 ## License
 
 MIT
+
+## Public references during the pause
+
+These links open public directories or official registers for manual checks. Coverage and dates vary. The status command returns the same links without sending your search to a third party.
+
+- [US FDA](https://minjuuuun.github.io/us-fda-recalls-devices-directory/)
+- [ClinicalTrials.gov](https://minjuuuun.github.io/us-clinical-trials-directory/)
+- [NPI Registry](https://minjuuuun.github.io/us-npi-healthcare-directory/)

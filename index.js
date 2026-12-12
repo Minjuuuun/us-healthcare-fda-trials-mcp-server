@@ -11,12 +11,26 @@ const PAUSED = new Set([
   "search_clinical_trials",
   "search_us_npi_healthcare"
 ]);
+const PUBLIC_LINKS = {
+  "search_us_fda_recalls_510k": {
+    "name": "US FDA",
+    "url": "https://minjuuuun.github.io/us-fda-recalls-devices-directory/"
+  },
+  "search_clinical_trials": {
+    "name": "ClinicalTrials.gov",
+    "url": "https://minjuuuun.github.io/us-clinical-trials-directory/"
+  },
+  "search_us_npi_healthcare": {
+    "name": "NPI Registry",
+    "url": "https://minjuuuun.github.io/us-npi-healthcare-directory/"
+  }
+};
 const NOTICE = "FDA, ClinicalTrials.gov and NPI searches are paused. This release provides status only. No data queries, credentials or paid runs are available.";
 
 const server = new Server(
   {
     name: "us-healthcare-fda-trials-mcp-server",
-    version: "1.0.1",
+    version: "1.0.2",
   },
   {
     capabilities: {
@@ -49,6 +63,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           provider: "kdata-works",
           status: "paused",
           notice: NOTICE,
+          publicReferences: PUBLIC_LINKS,
           requiresEnv: null,
           tools: [],
         }),
@@ -59,7 +74,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (PAUSED.has(name)) {
     return {
       isError: true,
-      content: [{ type: "text", text: `This search is paused. Refresh your tool list or call list_healthcare_tools.` }],
+      content: [{ type: "text", text: `This search is paused. Public reference for manual lookup (coverage may vary): ${PUBLIC_LINKS[name].url} . Refresh your tool list or call list_healthcare_tools.` }],
     };
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "us-healthcare-fda-trials-mcp-server",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Healthcare MCP status only. Data searches are paused.",
   "type": "module",
   "main": "index.js",
